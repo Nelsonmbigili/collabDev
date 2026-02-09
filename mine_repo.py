@@ -55,7 +55,7 @@ def mine_repository(owner: str, repo: str) -> None:
     closed_prs = repository.get_pulls(state="closed").totalCount
 
     # 3. Merged Pull Requests
-    merged_prs = sum(1 for pr in repository.get_pulls(state="closed") if pr.is_merged())
+    merged_prs = sum(1 for pr in repository.get_pulls(state="closed") if pr.merged_at is None)
 
     # 4. Total Issues (includes PRs)
     total_issues = repository.get_issues(state="all").totalCount
@@ -75,7 +75,6 @@ def mine_repository(owner: str, repo: str) -> None:
     print(f"- Total Commits: {commits}")
 
     print(f"\n{'=' * 60}\n")
-
 
 def main():
     """Main entry point for the script."""
