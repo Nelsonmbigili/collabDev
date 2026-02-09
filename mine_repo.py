@@ -13,6 +13,8 @@ Example:
 import sys
 import os
 from dotenv import load_dotenv
+from github import Github
+from github import Auth
 
 # Load environment variables from .env file
 load_dotenv()
@@ -34,29 +36,43 @@ def mine_repository(owner: str, repo: str) -> None:
         print("GITHUB_TOKEN=your_token_here")
         sys.exit(1)
 
+
     # TODO: Initialize GitHub API client here
     # Hint: Use PyGithub library
+    auth = Auth.Token(token)
+    g = Github(auth=auth)
+    repository = g.get_repo(f"{owner}/{repo}")
+
 
     print(f"\n{'=' * 60}")
     print(f"REPOSITORY MINING RESULTS: {owner}/{repo}")
     print(f"{'=' * 60}\n")
 
-    # TODO: Extract and display repository statistics
-    # You need to implement the following:
-    # 1. Count open Pull Requests
-    # 2. Count closed Pull Requests (total closed, including merged)
-    # 3. Count merged Pull Requests (subset of closed)
-    # 4. Count total Issues
-    # 5. Count Contributors
-    # 6. Count total Commits
+    # 1. Open Pull Requests
+    open_prs = repository.get_pulls(state="open").totalCount
+
+    # 2. Closed Pull Requests (includes merged)
+    closed_prs = repository.get_pulls(state="closed").totalCount
+
+    # 3. Merged Pull Requests
+    merged_prs = sum(1 for pr in repository.get_pulls(state="closed") if pr.is_merged())
+
+    # 4. Total Issues (includes PRs)
+    total_issues = repository.get_issues(state="all").totalCount
+
+    # 5. Contributors
+    contributors = repository.get_contributors().totalCount
+
+    # 6. Total Commits
+    commits = repository.get_commits().totalCount
 
     print("Repository Statistics:")
-    print("- Open Pull Requests: [TODO]")
-    print("- Closed Pull Requests: [TODO]")
-    print("- Merged Pull Requests: [TODO]")
-    print("- Total Issues: [TODO]")
-    print("- Contributors: [TODO]")
-    print("- Total Commits: [TODO]")
+    print(f"- Open Pull Requests: {open_prs}")
+    print(f"- Closed Pull Requests: {closed_prs}")
+    print(f"- Merged Pull Requests: {merged_prs}")
+    print(f"- Total Issues: {total_issues}")
+    print(f"- Contributors: {contributors}")
+    print(f"- Total Commits: {commits}")
 
     print(f"\n{'=' * 60}\n")
 
@@ -69,6 +85,7 @@ def main():
         sys.exit(1)
 
     owner = sys.argv[1]
+
     repo = sys.argv[2]
 
     mine_repository(owner, repo)
